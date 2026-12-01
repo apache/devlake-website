@@ -4,17 +4,17 @@ The official Apache DevLake releases are provided as source artifacts.
 
 ## Releases
 
-The latest source release is [1.0.2](
-https://www.apache.org/dyn/closer.lua/incubator/devlake/1.0.2-incubating/apache-devlake-1.0.2-incubating-src.tar.gz?action=download) ([asc](https://downloads.apache.org/incubator/devlake/1.0.2-incubating/apache-devlake-1.0.2-incubating-src.tar.gz.asc),
-[sha512](https://downloads.apache.org/incubator/devlake/1.0.2-incubating/apache-devlake-1.0.2-incubating-src.tar.gz.sha512)).
+The latest source release is [1.0.3](
+https://www.apache.org/dyn/closer.lua/devlake/1.0.3/apache-devlake-1.0.3-src.tar.gz?action=download) ([asc](https://downloads.apache.org/devlake/1.0.3/apache-devlake-1.0.3-src.tar.gz.asc),
+[sha512](https://downloads.apache.org/devlake/1.0.3/apache-devlake-1.0.3-src.tar.gz.sha512)).
 
-For older releases, please check the [archive](https://archive.apache.org/dist/incubator/devlake).
+For older releases, please check the [archive](https://archive.apache.org/dist/devlake).
 
 ## Notes
 
 * When downloading a release, please verify the OpenPGP compatible signature (or failing that, check the SHA-512); these should be fetched from the main Apache site.
 * The KEYS file contains the public keys used for signing release. It is recommended that (when possible) a web of trust is used to confirm the identity of these keys.
-* Please download the [KEYS](https://downloads.apache.org/incubator/devlake/KEYS) as well as the .asc signature files.
+* Please download the [KEYS](https://downloads.apache.org/devlake/KEYS) as well as the .asc signature files.
 
 ### To verify the signature of the release artifact
 
