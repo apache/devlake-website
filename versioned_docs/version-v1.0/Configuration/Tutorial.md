@@ -60,4 +60,4 @@ Three modes.
    ![img](/img/ConfigUI/BlueprintEditing/blueprint-edit3.png)
 
 
-For other problems, please check the [troubleshooting](/Troubleshooting/Configuration.md) doc, [create an issue](https://github.com/apache/incubator-devlake/issues), or contact us on [Slack](https://join.slack.com/t/devlake-io/shared_invite/zt-1lkgbdmys-AU2azidzO1u~mtjlg9my7A).
+For other problems, please check the [troubleshooting](/Troubleshooting/Configuration.md) doc, [create an issue](https://github.com/apache/incubator-devlake/issues), or contact us on [Slack](https://join.slack.com/t/devlake-io/shared_invite/zt-4jq7054vq-un1UPi9xQQo5Bx703Ih6bg).

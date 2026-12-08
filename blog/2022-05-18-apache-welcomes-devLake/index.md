@@ -70,5 +70,5 @@ Join us on Slack and at our weekly open source community meetups🥳
 
 - GitHub:  https://github.com/apache/incubator-devlake
 - Official Website: https://devlake.apache.org/
-- Slack:  https://join.slack.com/t/devlake-io/shared_invite/zt-1lkgbdmys-AU2azidzO1u~mtjlg9my7A
+- Slack:  https://join.slack.com/t/devlake-io/shared_invite/zt-4jq7054vq-un1UPi9xQQo5Bx703Ih6bg
 - Podling Website：https://incubator.apache.org/projects/devlake.html

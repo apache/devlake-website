@@ -121,7 +121,7 @@ export function HomepageHeader() {
             mobile:mt-3
             w-[200px] sm:w-[140px] mobile:w-[140px]
             h-[48px] sm:h-[32px] mobile:h-[32px]"
-            to="https://join.slack.com/t/devlake-io/shared_invite/zt-1lkgbdmys-AU2azidzO1u~mtjlg9my7A"
+            to="https://join.slack.com/t/devlake-io/shared_invite/zt-4jq7054vq-un1UPi9xQQo5Bx703Ih6bg"
           >
             Join Slack
           </Link>
