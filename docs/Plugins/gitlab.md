@@ -10,8 +10,6 @@ This plugin collects GitLab data through [API](https://docs.gitlab.com/ee/api/).
 
 - How long does it take for your codes to get merged?
 - How much time is spent on code review?
-- How long does it take for your codes to get merged?
-- How much time is spent on code review?
 
 ## Supported Versions
 
@@ -58,7 +56,9 @@ Metrics that can be calculated based on the data collected from GitLab:
 
 ## API Sample Request
 
-You can trigger data collection by making a POST request to `/pipelines`.
+You can trigger data collection by making a POST request to `/pipelines`. The project must already be added as a scope of the connection (`PUT /plugins/gitlab/connections/{connectionId}/scopes`).
+
+The usual way is to reference a scope config by id. If the project already has a scope config attached, you can omit `scopeConfigId` and that one is used:
 
 ```
 curl 'http://localhost:8080/pipelines' \
@@ -66,7 +66,6 @@ curl 'http://localhost:8080/pipelines' \
 --data-raw '
 {
   "name": "project1-BLUEPRINT",
-  "blueprintId": 1,
   "plan": [
     [
       {
@@ -74,19 +73,7 @@ curl 'http://localhost:8080/pipelines' \
         "options": {
           "connectionId": 1,
           "projectId": 33728042,
-          "transformationRules":{
-            "deploymentPattern":"",
-            "productionPattern":"",
-            "issueComponent":"",
-            "issuePriority":"(high|medium|low)$",
-            "issueSeverity":"",
-            "issueTypeBug":"(bug)$",
-            "issueTypeIncident":"",
-            "issueTypeRequirement":"(feature|feature-request)$",
-            "prBodyClosePattern":"",
-            "prComponent":"",
-            "prType":""
-          }
+          "scopeConfigId": 1
         }
       }
     ]
@@ -94,6 +81,41 @@ curl 'http://localhost:8080/pipelines' \
 }
 '
 ```
+
+To pass the settings inline instead, use `scopeConfig`. It takes the same fields as a scope config created via `POST /plugins/gitlab/connections/{connectionId}/scope-configs`:
+
+```json
+"options": {
+  "connectionId": 1,
+  "projectId": 33728042,
+  "scopeConfig": {
+    "deploymentPattern": "(deploy|push-image)",
+    "productionPattern": "prod",
+    "envNamePattern": "(?i)prod(.*)",
+    "issueComponent": "",
+    "issuePriority": "(high|medium|low)$",
+    "issueSeverity": "",
+    "issueTypeBug": "(bug)$",
+    "issueTypeIncident": "",
+    "issueTypeRequirement": "(feature|feature-request)$",
+    "prBodyClosePattern": "",
+    "prComponent": "",
+    "prType": "",
+    "prSizeExcludedFileExtensions": [".lock", ".svg"],
+    "refdiff": null
+  }
+}
+```
+
+:::caution
+Older versions passed these settings as `transformationRules`. That key is no longer read, and unknown keys are ignored without an error, so a pipeline using it runs with an empty configuration.
+:::
+
+## Environment variables
+
+| Variable | Default | Effect |
+| --- | --- | --- |
+| `GITLAB_SERVER_COLLECT_ALL_USERS` | `true` | On a self-hosted GitLab (any endpoint other than gitlab.com or jihulab.com), collect accounts from the instance-wide `/users` endpoint instead of each project's members. The full user list is fetched once per project in the pipeline, so on instances with many projects this adds one complete user listing per project. Set to `false` to collect only each project's members. |
 
 ## References
 
