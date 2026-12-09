@@ -59,14 +59,7 @@ curl 'http://localhost:8080/pipelines' \
         "options": {
           "connectionId": 1,
           "fullName": "likyh/likyhphp",
-          "transformationRules":{
-            "deploymentPattern":"",
-            "productionPattern":"",
-            "issueStatusTodo":"new,open",
-            "issueStatusInProgress":"",
-            "issueStatusDone":"resolved,closed",
-            "issueStatusOther":"on hold,wontfix,duplicate,invalid"
-          }
+          "scopeConfigId": 1
         }
       }
     ]
@@ -74,6 +67,10 @@ curl 'http://localhost:8080/pipelines' \
 }
 '
 ```
+
+:::caution
+Older versions of this page passed these settings as `transformationRules`. That key is no longer read, and unknown keys are ignored without an error. Reference a scope config with `scopeConfigId`, or pass its fields inline as `scopeConfig`.
+:::
 
 ## References
 

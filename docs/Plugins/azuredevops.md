@@ -57,11 +57,7 @@ curl 'http://localhost:8080/pipelines' \
         "plugin": "azuredevops",
         "options": {
           "connectionId": 1,
-          "scopeId": "orgname/reponame",
-          "transformationRules": {
-            "deploymentPattern": "",
-            "productionPattern": ""
-          }
+          "scopeId": "orgname/reponame"
         }
       }
     ]
@@ -69,3 +65,7 @@ curl 'http://localhost:8080/pipelines' \
 }
 '
 ```
+
+:::caution
+Older versions of this page passed `transformationRules` in the options. That key is not read. This plugin uses the scope config attached to the scope: set it with `PATCH /plugins/azuredevops/connections/{connectionId}/scopes/{scopeId}` and a `scopeConfigId`.
+:::
