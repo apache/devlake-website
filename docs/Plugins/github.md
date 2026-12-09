@@ -81,20 +81,8 @@ curl 'http://localhost:8080/pipelines' \
         "plugin": "github",
         "options": {
           "connectionId": 1,
-          "scopeId": "384111310",
-          "transformationRules":{
-            "deploymentPattern":"",
-            "productionPattern":"",
-            "issueComponent":"",
-            "issuePriority":"(high|medium|low)$",
-            "issueSeverity":"",
-            "issueTypeBug":"(bug)$",
-            "issueTypeIncident":"",
-            "issueTypeRequirement":"(feature|feature-request)$",
-            "prBodyClosePattern":"",
-            "prComponent":"",
-            "prType":""
-          }
+          "githubId": 384111310,
+          "scopeConfigId": 1
         }
       }
     ]
@@ -118,21 +106,8 @@ curl 'http://localhost:8080/pipelines' \
         "plugin": "github",
         "options": {
           "connectionId": 1,
-          "owner": "apache",
-          "repo": "devlake",
-          "transformationRules":{
-            "deploymentPattern":"",
-            "productionPattern":"",
-            "issueComponent":"",
-            "issuePriority":"(high|medium|low)$",
-            "issueSeverity":"",
-            "issueTypeBug":"(bug)$",
-            "issueTypeIncident":"",
-            "issueTypeRequirement":"(feature|feature-request)$",
-            "prBodyClosePattern":"",
-            "prComponent":"",
-            "prType":""
-          }
+          "name": "apache/devlake",
+          "scopeConfigId": 1
         }
       }
     ]
@@ -140,6 +115,10 @@ curl 'http://localhost:8080/pipelines' \
 }
 '
 ```
+
+:::caution
+Older versions of this page passed these settings as `transformationRules`. That key is no longer read, and unknown keys are ignored without an error. Reference a scope config with `scopeConfigId`, or pass its fields inline as `scopeConfig`.
+:::
 
 ## References
 

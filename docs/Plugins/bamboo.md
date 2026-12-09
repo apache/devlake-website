@@ -49,11 +49,8 @@ curl 'http://localhost:8080/pipelines' \
         "plugin": "bamboo",
         "options": {
           "connectionId": 1,
-          "key": "TEST",
-          "transformationRules":{
-            "deploymentPattern":"",
-            "productionPattern":"",
-          }
+          "planKey": "TEST",
+          "scopeConfigId": 1
         }
       }
     ]
@@ -61,6 +58,10 @@ curl 'http://localhost:8080/pipelines' \
 }
 '
 ```
+
+:::caution
+Older versions of this page passed these settings as `transformationRules`. That key is no longer read, and unknown keys are ignored without an error. Reference a scope config with `scopeConfigId`, or pass its fields inline as `scopeConfig`.
+:::
 
 ## References
 
