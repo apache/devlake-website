@@ -8,6 +8,74 @@ This document explains how to set environment variables for Apache DevLake and w
 
 ## Environment Variables
 
+Variables can be set in the `.env` file read by the `devlake` container or as container environment variables. The [`env.example`](https://github.com/apache/devlake/blob/main/env.example) file in the repository lists them with comments. Defaults below are the values used when a variable is unset.
+
+### Database
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `DB_URL` | none (required) | Connection string. MySQL: `mysql://user:pass@host:3306/lake?charset=utf8mb4&parseTime=True&loc=UTC`. PostgreSQL: `postgres://user:pass@host:5432/lake?sslmode=disable` (the schemes `postgresql://` and `pg://` also work). |
+| `DB_MAX_CONNS` | `100` | Maximum open connections in the pool. |
+| `DB_IDLE_CONNS` | `10` | Maximum idle connections in the pool. |
+| `DB_LOGGING_LEVEL` | `Error` | SQL logging: `Silent`, `Error`, `Warn` or `Info`. Queries slower than 1 second are logged at `Warn`. |
+| `FORCE_MIGRATION` | `false` | When the database needs migrating after an upgrade, the server waits for confirmation (the Config UI prompt, or `GET /proceed-db-migration`). Set to `true` to migrate on startup without asking. |
+| `ENCRYPTION_SECRET` | none (required; the server will not start without it) | Key used to encrypt credentials stored in the database. Keep it stable: changing it makes stored tokens unreadable. |
+
+### Pipelines and API calls
+
+See [How Pipelines Run](../Overview/PipelineExecution.md) for how these interact.
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `PIPELINE_MAX_PARALLEL` | `1` | Pipelines that may run at the same time. `0` means no practical limit. |
+| `RESUME_PIPELINES` | `true` | On startup, resume pipelines that were running when the server stopped. When `false` they are marked failed. |
+| `CONSUME_PIPELINES` | `true` | When `false`, this instance serves the API but does not run pipelines. |
+| `SKIP_SUBTASK_PROGRESS` | `false` | Skip writing subtask progress to the database. |
+| `API_REQUESTS_PER_HOUR` | `18000` | Request budget per task when the connection sets no rate limit and the plugin cannot read one from the data source. |
+| `API_TIMEOUT` | `120s` | Timeout per HTTP request to a data source (Go duration format). |
+| `API_RETRY` | `3` | Retries per HTTP request. |
+| `GRAPHQL_RATE_LIMIT` | unset | Fallback rate limit for GraphQL clients when the server does not report one. |
+
+### Network and security
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `IN_SECURE_SKIP_VERIFY` | `false` | Skip TLS certificate verification for data-source APIs and `gitextractor` clones. |
+| `ENDPOINT_CIDR_BLACKLIST` | empty | Comma-separated CIDRs that connection endpoints must not resolve into, for example `10.0.0.0/8, 172.16.0.0/12`. |
+| `FORBID_REDIRECTION` | `false` | Do not follow HTTP redirects from data-source APIs. |
+| `WRAP_RESPONSE_ERROR` | `false` | Replace error details returned by "test connection" with a generic message. |
+| `PUSH_API_ALLOWED_TABLES` | empty | Comma-separated tables the Push API may write to. Empty disables the Push API; `_devlake_*` tables are always refused. |
+| `AUTH_ENABLED`, `OIDC_*`, `SESSION_*`, `COOKIE_*`, `FORWARDED_USER_SECRET` | auth off | Authentication and single sign-on. See the comments in `env.example`. |
+
+### Server, logging and plugins
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `PORT` | `8080` | HTTP port of the API server. |
+| `MODE` | `debug` (`env.example` sets `release`) | Gin mode: `debug`, `release` or `test`. |
+| `LOGGING_LEVEL` | `Info` | `Debug`, `Info`, `Warn` or `Error`. |
+| `LOGGING_FORMAT` | text | Set to `json` for JSON log lines. |
+| `LOGGING_DIR` | `./logs` | Directory for `devlake.log` and per-pipeline log files. |
+| `ENABLE_STACKTRACE` | `false` | Include stack traces in error messages. |
+| `NOTIFICATION_ENDPOINT` | empty | URL that receives a POST when a pipeline starts and finishes. |
+| `NOTIFICATION_SECRET` | empty | Secret mixed into the `sign` query parameter (SHA-256 of body + secret + nonce) so the receiver can verify the notification. |
+| `REMOTE_PLUGIN_DIR` | `python/plugins` | Directory of Python plugins. |
+| `DISABLED_REMOTE_PLUGINS` | `false` | Set to `true` to skip loading Python plugins. |
+
+### Plugin-specific
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `JIRA_JQL_AUTO_FULL_REFRESH` | `false` | See the [Jira plugin](../Plugins/jira.md#environment-variables). |
+| `JIRA_SKIP_UNPARSEABLE_ISSUES` | `false` | See the [Jira plugin](../Plugins/jira.md#environment-variables). |
+| `GITLAB_SERVER_COLLECT_ALL_USERS` | `true` | See the [GitLab plugin](../Plugins/gitlab.md#environment-variables). |
+| `GITHUB_PR_EXCLUDELIST` | empty | Comma-separated GitHub logins (for example `dependabot[bot]`) whose PRs, reviews and comments are skipped. |
+| `GITHUB_TOKEN_REFRESH_BUFFER_MINUTES` | `5` | GitHub App tokens are refreshed this many minutes before they expire. |
+| `SKIP_COMMIT_STAT` | `false` | `gitextractor`: skip per-commit line statistics. |
+| `SKIP_COMMIT_FILES` | `true` | `gitextractor`: skip per-file commit data. Part of commit stats, so it is skipped too when `SKIP_COMMIT_STAT` is `true`. |
+| `GIT_EXTRACTOR_KEEP_REPO` | `false` | `gitextractor`: keep the cloned repository on disk after the task. |
+
+
 ### PLUGIN_DIR
 
 Directory scanned at startup for shared-object plugins (`.so`). The released binary already contains every official plugin; anything found here is loaded on top of that set, which makes this the directory to use for a custom or third-party plugin.
