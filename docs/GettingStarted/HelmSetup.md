@@ -45,8 +45,10 @@ To install the chart with release name `devlake`,follow these steps:
     ```shell
     helm repo add devlake https://apache.github.io/devlake-helm-chart
     helm repo update
-    helm install devlake devlake/devlake --version=1.0-beta1 --set lake.encryptionSecret.secret=$ENCRYPTION_SECRET
+    helm install devlake devlake/devlake --set lake.encryptionSecret.secret=$ENCRYPTION_SECRET
     ```
+
+    This installs the latest stable chart. To pin a version, add `--version=<chart version>`; `helm search repo devlake/devlake --versions` lists them.
 
 And visit your devlake from the node port (32001 by default).
 
@@ -82,7 +84,7 @@ grafana by url `http://YOUR-NODE-IP:30091`
 
 ```shell
 helm repo update
-helm upgrade devlake devlake/devlake --version=1.0-beta1
+helm upgrade devlake devlake/devlake
 ```
 
 <br/>
@@ -97,7 +99,7 @@ helm upgrade devlake devlake/devlake --version=1.0-beta1
 
   ```shell
   helm repo update
-  helm upgrade devlake devlake/devlake --version=1.0-beta1--set lake.encryptionSecret.secret=<ENCRYPTION_SECRET>
+  helm upgrade devlake devlake/devlake --set lake.encryptionSecret.secret=<ENCRYPTION_SECRET>
   ```
 
 ### Uninstall
@@ -159,7 +161,7 @@ ENCRYPTION_SECRET=$(openssl rand -base64 2000 | tr -dc 'A-Z' | fold -w 128 | hea
 helm install devlake devlake/devlake \
     --set "ingress.enabled=true,ingress.enableHttps=true,ingress.hostname=devlake-0.example.com" \
     --set "ingress.className=nginx,ingress.httpsPort=8443" \
-    --set "ingress.tlsSecretName=ssl-certificate"
+    --set "ingress.tlsSecretName=ssl-certificate" \
     --set lake.encryptionSecret.secret=$ENCRYPTION_SECRET
 ```
 
