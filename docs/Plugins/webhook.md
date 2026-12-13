@@ -10,7 +10,7 @@ Incoming Webhooks are your solution to bring data to Apache DevLake when there i
 
 When you create an Incoming Webhook within DevLake, DevLake generates a unique URL. You can then post JSON payloads to this URL to push data directly to your DevLake instance.
 
-In v0.14+, users can push "incidents" and "deployments" required by DORA metrics to DevLake via Incoming Webhooks.
+In v0.14+, users can push "incidents" and "deployments" required by DORA metrics to DevLake via Incoming Webhooks. Pull requests can be pushed as well.
 
 Webhooks are meant to be used at the lowest level that you want to relate incidents with deployments. For example, if you want to relate incidents at the individual service level, you will need a webhook per service. If you wish to relate incidents at the product level, you will need a webhook for the product. This is because incidents on a project will be related to the last deployment on the project with a timestamp that is before the incident's timestamp. This is true regardless of the source of incidents or deployments.
 
@@ -216,9 +216,19 @@ More information about these columns at the [domain layer issues table](/DataMod
 
 #### Register Issues - Close Issues (Optional)
 
-`POST <devlake-host>/api/rest/plugins/webhook/connections/1/issue/:issueId/close`
+`POST <devlake-host>/api/rest/plugins/webhook/1/issue/:issueKey/close`
 
-needs to be called when an issue or incident is closed. Replace `:issueId` with specific strings and keep the body empty.
+needs to be called when an issue or incident is closed. Replace `:issueKey` with the issue's key and keep the body empty. The issue's status is set to `DONE`.
+
+If the key contains characters that are awkward in a URL path, send it in the body instead:
+
+`POST <devlake-host>/api/rest/plugins/webhook/1/issue/close`
+
+|      Keyname      | Required | Notes |
+| :---------------: | :------: | ----- |
+|     issueKey      |  ✔️ Yes  | Key of the issue to close (max 255 characters) |
+|  resolutionDate   |  ✖️ No   | Format should be 2020-01-01T12:00:00+00:00 |
+|  originalStatus   |  ✖️ No   | Status in your tool, such as resolved/closed |
 
 #### Register Issues - Sample API Calls
 
@@ -232,6 +242,7 @@ curl <devlake-host>/api/rest/plugins/webhook/1/issues -X 'POST' -d '{
   "url":"",
   "type":"INCIDENT",
   "status":"TODO",
+  "originalStatus":"open",
   "createdDate":"2020-01-01T12:00:00+00:00",
   "updatedDate":"2020-01-01T12:00:00+00:00",
   "priority":"",
@@ -248,6 +259,66 @@ Sample CURL for Issue Closing:
 ```
 curl <devlake-host>/api/rest/plugins/webhook/1/issue/DLK-1234/close -X 'POST'
 ```
+
+### Pull Request
+
+If your code review tool has no plugin, you can push pull requests (merge requests) so that PR metrics and DORA lead time can use them.
+
+`POST <devlake-host>/api/rest/plugins/webhook/1/pull_requests`
+
+Posting a pull request with the same `pullRequestKey` again updates it.
+
+|      Keyname       | Required | Notes |
+| :----------------: | :------: | ----- |
+|         id         |  ✔️ Yes  | Your tool's id for the pull request. Required, but currently not stored. |
+|   pullRequestKey   |  ✔️ Yes  | Number of the pull request, unique within the webhook. Together with the webhook it forms the record's id. |
+|    displayTitle    |  ✔️ Yes  | Title. Note the key is `displayTitle`, not `title`. |
+|    createdDate     |  ✔️ Yes  | Format should be 2020-01-01T12:00:00+00:00 |
+|       status       |  ✖️ No   | One of `OPEN`, `CLOSED`, `MERGED` |
+|   originalStatus   |  ✖️ No   | Status in your tool |
+|    description     |  ✖️ No   | |
+|        url         |  ✖️ No   | |
+|     mergedDate     |  ✖️ No   | Format should be 2020-01-01T12:00:00+00:00 |
+|     closedDate     |  ✖️ No   | Format should be 2020-01-01T12:00:00+00:00 |
+| authorId, authorName |  ✖️ No | |
+| mergedById, mergedByName |  ✖️ No | |
+|     headRepoId     |  ✖️ No   | |
+|     baseRepoId     |  ✖️ No   | Accepted but currently not stored: the base repository is always recorded as `webhook:<connectionId>`. |
+|  headRef, baseRef  |  ✖️ No   | Branch names |
+| headCommitSha, baseCommitSha, mergeCommitSha |  ✖️ No | Used to link the PR to commits and deployments |
+| additions, deletions |  ✖️ No | Lines changed |
+|      isDraft       |  ✖️ No   | `true` or `false` |
+|     parentPrId     |  ✖️ No   | |
+|        type        |  ✖️ No   | |
+|     component      |  ✖️ No   | |
+
+More information about these columns at the [domain layer pull_requests table](/DataModels/DevLakeDomainLayerSchema.md#pull_requests).
+
+```
+curl <devlake-host>/api/rest/plugins/webhook/1/pull_requests -X 'POST' -H 'Authorization: Bearer {API_KEY}' -d '{
+  "id": "1001",
+  "pullRequestKey": 42,
+  "displayTitle": "Add retry to the exporter",
+  "status": "MERGED",
+  "createdDate": "2024-05-01T09:00:00+00:00",
+  "mergedDate": "2024-05-02T15:30:00+00:00",
+  "headRef": "feature/retry",
+  "baseRef": "main",
+  "mergeCommitSha": "015e3d3b480e417aede5a1293bd61de9b0fd051d"
+}'
+```
+
+## Endpoint variants
+
+Every endpoint above exists in three forms. Pick the one that fits how your tool knows the webhook:
+
+| Form | Example | Notes |
+| --- | --- | --- |
+| By connection id | `/plugins/webhook/1/deployments` or `/plugins/webhook/connections/1/deployments` | The two paths are equivalent. |
+| By connection name | `/plugins/webhook/connections/by-name/my-webhook/deployments` | Also available for `GET`, `PATCH` and `DELETE` of the connection itself. |
+| By project name | `/plugins/webhook/projects/my-project/deployments` | Only `deployments`, `issues` and `pull_requests`. On first use DevLake creates a webhook named `<project>_<type>` (for example `my-project_deployments`) and adds it to the project's blueprint. The project must already have a blueprint. |
+
+The `issue/:issueKey/close` and `issue/close` endpoints are available by connection id and by connection name.
 
 ## References
 
