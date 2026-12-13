@@ -33,9 +33,13 @@ Advanced mode gives utmost flexibility to users by exposing the JSON API.
 
 ## Examples
 
+:::note
+Task options do not set how far back data is collected. Every pipeline of a blueprint uses the blueprint's **Data Time Range** (`timeAfter` in its sync policy), in Advanced Mode too. The `createdDateAfter` task option found in older examples was removed in February 2023 and is ignored.
+:::
+
 ### 1. GitHub
 
-Collect multiple GitHub repos sequentially. Below is an example for collecting 2 GitHub repos sequentially. It has 2 stages, each contains a GitHub task.
+Below is an example for collecting 2 GitHub repos in parallel. It has a single stage with two GitHub tasks. To collect them one after another, put each task in its own stage, as in the GitLab example below.
 
 ```
 [
@@ -196,7 +200,6 @@ Below is an example for collecting a TAPD workspace. Since users can configure m
         {
             "plugin": "tapd",
             "options": {
-                "createdDateAfter": "2006-01-02T15:04:05Z",
                 "workspaceId": 34***66,
                 "connectionId": 1
             }
@@ -205,7 +208,6 @@ Below is an example for collecting a TAPD workspace. Since users can configure m
 ]
 ```
 
-- `createdDateAfter`: The data range you wish to collect after the given date.
 - `connectionId`: The ID of your TAPD connection at page http://localhost:4000/connections/tapd.
 - `workspaceId`: TAPD workspace id, you can get it from two ways:
   - url: ![tapd-workspace-id](/img/ConfigUI/tapd-find-workspace-id.png)
@@ -236,7 +238,6 @@ Below is an example for collecting a TAPD workspace and a GitLab repo in paralle
         {
             "plugin": "tapd",
             "options": {
-                "createdDateAfter": "2006-01-02T15:04:05Z",
                 "workspaceId": 6***14,
                 "connectionId": 1
             }
@@ -359,7 +360,6 @@ Below is an example for collecting a Teambition project. Since users can configu
         {
             "plugin": "teambition",
             "options": {
-                "createdDateAfter": "2006-01-02T15:04:05Z",
                 "projectId": "5e5****376",
                 "connectionId": 1
             }
