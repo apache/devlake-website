@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunkwww=self.webpackChunkwww||[]).push([[86911],{96718:e=>{e.exports=JSON.parse('{"title":"Config UI","slug":"Config UI","permalink":"/docs/Config UI","navigation":{"previous":{"title":"Use PostgreSQL","permalink":"/docs/GettingStarted/PostgreSQL"},"next":{"title":"Tutorial","permalink":"/docs/Configuration/Tutorial"}}}')}}]);
