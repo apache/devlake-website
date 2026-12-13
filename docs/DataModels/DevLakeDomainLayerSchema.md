@@ -104,6 +104,9 @@ An `issue` is the abstraction of GitHub/GitLab/BitBucket/Jira/TAPD/Zentao... iss
 | `original_project`          | varchar                                       | 255        | The name of the original project this issue belongs to. Transformed from a Jira project's name, a TAPD workspace's name, etc.                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |         |
 | `icon_url`                  | varchar                                       | 255        | The url of the issue icon.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |         |
 | `x_custom_field_1`          | It depends on the type of the converted field | -          | The value of the custom field. This field is available when utilizing the [customize](/docs/Plugins/customize.md) plugin to convert Jira's raw layer fields to the domain layer fields.                                                                                                                                                                                                                                                                                                                                                                                                                   |         |
+| `is_subtask` | tinyint | 1 | Whether the issue is a sub-task in the source tool |  |
+| `due_date` | datetime | 3 | The due date of the issue, when the source tool has one |  |
+| `fix_versions` | text |  | The fix versions of the issue, comma-separated (Jira) |  |
 
 #### issue_assignees
 
@@ -175,10 +178,9 @@ This table shows the metadata of information about relationships between issues.
 
 | **field**         | **type** | **length** | **description**                                           | **key** |
 |:------------------|:---------|:-----------|:----------------------------------------------------------|:--------|
-| `id`              | varchar  | 255        | Issue ID                                                  | PK      |
-| `source_issue_id` | int      |            | ID of the source issue in the relationship                |         |
-| `target_issue_id` | int      |            | ID of the target issue in the relationship                |         |
-| `original_type`   | varchar  | 255        | Type of relationship between the source and target issues |         |
+| `source_issue_id` | varchar  | 255        | ID of the source issue in the relationship                | PK, FK_issues.id |
+| `target_issue_id` | varchar  | 255        | ID of the target issue in the relationship                | PK, FK_issues.id |
+| `original_type`   | varchar  | 255        | Type of relationship between the source and target issues | PK      |
 
 #### issue_repo_commits
 
@@ -252,6 +254,8 @@ issues.
 | `ended_date`        | datetime | 3          | The planned/estimated end time of a sprint. It's usually set when planning a sprint.                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |              |
 | `completed_date`    | datetime | 3          | The actual time to complete a sprint.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |              |
 | `original_board_id` | datetime | 3          | The id of board where the sprint first created. This field is not null only when this entity is transformed from Jira sprints.<br/>In Jira, sprint and board entities have 2 types of relation:<ul><li>A sprint is created based on a specific board. In this case, board(1):(n)sprint. This field `original_board_id` is used to show the relation.</li><li>A sprint can be mapped to multiple boards, a board can also show multiple sprints. In this case, board(n):(n)sprint. This relation is shown in [table.board_sprints](#board_sprints)</li></ul> | FK_boards.id |
+| `committed_story_point` | double |  | Story points committed at the start of the sprint, when the source tool reports it |  |
+| `completed_story_point` | double |  | Story points completed in the sprint, when the source tool reports it |  |
 
 #### sprint_issues
 
@@ -298,6 +302,10 @@ An `incidents` is the abstraction of data sources' incidents.
 | `resolution_date`           | datetime                                      | 3          | The time the incident changes to 'DONE'.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |         |
 | `lead_time_minutes`         | int                                           |            | Describes the cycle time from incident creation to incident resolution. The unit is minute.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |         |
 | `original_project`          | varchar                                       | 255        | The name of the original project this incident belongs to. Transformed from a Jira project's name, a TAPD workspace's name, etc.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |         |
+| `table` | varchar | 255 | The domain table of the incident's scope: `boards` for incidents from issues, `repos` for incidents from pull requests |  |
+| `scope_id` | varchar | 255 | The id of the scope in that table (board id or repo id) |  |
+| `assignee_id` | varchar | 255 | The id of the incident assignee |  |
+| `assignee_name` | varchar | 255 | The name of the incident assignee |  |
 
 #### incident_assignees
 
@@ -352,6 +360,7 @@ A ref is the abstraction of a branch or tag.
 | `commit_sha` | char     | 40         | The commit this ref points to at the time of collection                                                                                                                                                                                                                                                                                                     |             |
 | `is_default` | tinyint  | 1          | <ul><li>0: not the default branch</li><li>1: the ref is the default branch. By the definition of [Github](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-branches-in-your-repository/changing-the-default-branch), the default branch is the base branch for pull requests and code commits.</li></ul> |             |
 | `ref_type`   | varchar  | 64         | There are 2 typical types:<ul><li>BRANCH</li><li>TAG</li></ul>                                                                                                                                                                                                                                                                                              |             |
+| `created_date` | datetime | 3 | The date the ref was created, when the source provides it |  |
 
 #### commits_diffs
 
@@ -435,6 +444,43 @@ The parent commit(s) for each commit, as specified by Git.
 
 <br/>
 
+#### repo_snapshot
+
+The line-by-line state of each file at the latest collected commit, with the commit that last changed each line (a `git blame`). Written by the `gitextractor` subtask `Collect DiffLine`, which is disabled by default.
+
+| **field** | **type** | **length** | **description** | **key** |
+|:--|:--|:--|:--|:--|
+| `repo_id` | varchar | 255 | Repo id | PK, FK_repos.id |
+| `commit_sha` | varchar | 40 | The commit that last changed this line | PK |
+| `file_path` | varchar | 255 | File path | PK |
+| `line_no` | int |  | Line number | PK |
+
+#### commit_line_change
+
+Every added or deleted line of each commit on the first-parent history of HEAD. Written by the `gitextractor` subtask `Collect DiffLine`, which is disabled by default.
+
+| **field** | **type** | **length** | **description** | **key** |
+|:--|:--|:--|:--|:--|
+| `id` | varchar | 255 | `<commit sha>:<new file path>:<old line>:<new line>` | PK |
+| `commit_sha` | varchar | 40 | Commit sha | FK_commits.sha |
+| `new_file_path` | varchar | 255 | File path after the commit |  |
+| `old_file_path` | varchar | 255 | File path before the commit |  |
+| `line_no_new` | int |  | Line number after the commit |  |
+| `line_no_old` | int |  | Line number before the commit |  |
+| `hunk_num` | int |  | The diff hunk the line belongs to |  |
+| `changed_type` | varchar | 255 | Whether the line was added or deleted |  |
+| `prev_commit` | varchar | 255 | For a deleted line, the commit that last changed it before |  |
+
+#### repo_languages
+
+Bytes of code per language in a repo. The table is part of the domain layer, but no built-in Go plugin writes it at the moment.
+
+| **field** | **type** | **length** | **description** | **key** |
+|:--|:--|:--|:--|:--|
+| `repo_id` | varchar | 255 | Repo id | FK_repos.id |
+| `language` | varchar | 255 | Language name |  |
+| `bytes` | bigint |  | Bytes of code in that language |  |
+
 ### Domain 3 - Code Review
 
 #### pull_requests
@@ -466,6 +512,11 @@ Pull requests are the abstraction of GitHub pull requests, GitLab merge requests
 | `base_commit_sha`  | char     | 40         | The base commit of this PR.                                                                                                                                                                                                                                                                                                                                                                    |                |
 | `head_commit_sha`  | char     | 40         | The head commit of this PR.                                                                                                                                                                                                                                                                                                                                                                    |                |
 | `sub_project`      | varchar  | 100        | The monorepo sub-project this PR belongs to, matched by label. Written by the [monorepo plugin](../Plugins/monorepo.md); NULL when the project has no monorepo configuration.                                                                                                                                                                                                                  |                |
+| `additions` | int |  | Lines added by the pull request |  |
+| `deletions` | int |  | Lines deleted by the pull request |  |
+| `is_draft` | tinyint | 1 | Whether the pull request is a draft |  |
+| `merged_by_id` | varchar | 100 | The account id of the user who merged the pull request |  |
+| `merged_by_name` | varchar | 100 | The name of the user who merged the pull request |  |
 
 #### pull_request_labels
 
@@ -503,12 +554,47 @@ Normal comments, review bodies, reviews' inline comments of GitHub's pull reques
 | `body`            | longtext |            | The body of the comments                                                                                                                                   |                     |
 | `account_id`      | varchar  | 255        | The account who made the comment                                                                                                                           | FK_accounts.id      |
 | `created_date`    | datetime | 3          | Comment creation time                                                                                                                                      |                     |
-| `position`        | int      |            | Deprecated                                                                                                                                                 |                     |
 | `type`            | varchar  | 255        | - For normal comments: NORMAL<br/> - For review comments, ie. diff/inline comments: DIFF<br/> - For reviews' body (exist in GitHub but not GitLab): REVIEW |                     |
 | `review_id`       | varchar  | 255        | Review_id of the comment if the type is `REVIEW` or `DIFF`                                                                                                 |                     |
 | `status`          | varchar  | 255        | Status of the comment                                                                                                                                      |                     |
+| `commit_sha` | varchar | 255 | The commit the comment was made on, for review comments |  |
 
 <br/>
+
+#### pull_request_reviewers
+
+The requested or actual reviewers of each pull request. Written by the GitHub, GitLab and Bitbucket plugins.
+
+| **field** | **type** | **length** | **description** | **key** |
+|:--|:--|:--|:--|:--|
+| `pull_request_id` | varchar | 255 | Pull request id | PK, FK_pull_requests.id |
+| `reviewer_id` | varchar | 255 | Account id of the reviewer | PK, FK_accounts.id |
+| `name` | varchar | 255 | Display name |  |
+| `user_name` | varchar | 255 | User name |  |
+
+#### pull_request_assignees
+
+The assignees of each pull request. Written by the GitLab plugin.
+
+| **field** | **type** | **length** | **description** | **key** |
+|:--|:--|:--|:--|:--|
+| `pull_request_id` | varchar | 255 | Pull request id | PK, FK_pull_requests.id |
+| `assignee_id` | varchar | 255 | Account id of the assignee | PK, FK_accounts.id |
+| `name` | varchar | 255 | Display name |  |
+| `user_name` | varchar | 255 | User name |  |
+
+#### refs_pr_cherrypicks
+
+Pull requests that were cherry-picked to other branches, and the cherry-pick pull requests. Written by the `refdiff` plugin.
+
+| **field** | **type** | **length** | **description** | **key** |
+|:--|:--|:--|:--|:--|
+| `parent_pr_id` | varchar | 255 | Id of the original pull request | PK, FK_pull_requests.id |
+| `parent_pr_key` | bigint |  | Key (number) of the original pull request |  |
+| `parent_pr_url` | varchar | 255 | URL of the original pull request |  |
+| `repo_name` | varchar | 255 | Repo name |  |
+| `cherrypick_base_branches` | varchar | 255 | Comma-separated base branches of the cherry-pick pull requests |  |
+| `cherrypick_pr_keys` | varchar | 255 | Comma-separated keys of the cherry-pick pull requests |  |
 
 ### Domain 4 - CI/CD
 
@@ -551,6 +637,9 @@ A cicd_pipeline is the abstraction of a top-level CI/CD execution, e.g. a GitHub
 | `started_date`        | datetime | 3          | The started time of the pipeline.                                                                                                         |                   |
 | `finished_date`       | datetime | 3          | When this pipeline finished.                                                                                                              |                   |
 | `cicd_scope_id`       | longtext |            | The id of cicd_scope this pipeline belongs to                                                                                             | FK_cicd_scopes.id |
+| `display_title` | longtext |  | A human-readable title for the run, such as the commit message or run name |  |
+| `url` | longtext |  | The web URL of the pipeline |  |
+| `is_child` | tinyint | 1 | Whether this pipeline was triggered by another pipeline |  |
 
 #### cicd_pipeline_commits
 
@@ -561,6 +650,9 @@ A cicd_pipeline is the abstraction of a top-level CI/CD execution, e.g. a GitHub
 | `branch`      | varchar  | 255        | The branch that triggers this pipeline                          |         |
 | `repo_url`    | varchar  | 255        |                                                                 |         |
 | `repo_id`     | varchar  | 255        | The repo that this pipeline belongs to                          |         |
+| `display_title` | longtext |  | A human-readable title for the run, such as the commit message or run name |  |
+| `commit_msg` | longtext |  | The message of the commit |  |
+| `url` | longtext |  | The web URL of the pipeline |  |
 
 #### cicd_tasks
 
@@ -583,7 +675,7 @@ A cicd_task is the abstraction of the bottom-level CI/CD execution.
 | `type`                | varchar  | 100        | The value will be set to 'DEPLOYMENT' if it matched the regex configured in the Scope Config, otherwise it is an empty string.       |                   |
 | `environment`         | varchar  | 255        | The value will be set to 'PRODUCTION' if it matched the regex configured in the Scope Config, otherwise it is an empty string.       |
 | `duration_sec`        | double   |            | How long does this task take                                                                                                         |                   |
-| `ququed_duration_sec` | double   |            | How long does this task take queuing                                                                                                 |                   |
+| `queued_duration_sec` | double   |            | How long does this task take queuing                                                                                                 |                   |
 | `created_date`        | datetime | 3          | The created time of the task.                                                                                                        |                   |
 | `queued_date`         | datetime | 3          | The queued time of the task.                                                                                                         |                   |
 | `started_date`        | datetime | 3          | When this task started                                                                                                               |                   |
@@ -620,7 +712,10 @@ Additional Notes
 | `started_date`        | datetime | 3          | The started time of the deployment.                                                                                         |                   |
 | `finished_date`       | datetime | 3          | The finished time of the deployment                                                                                         |                   |
 | `duration_sec`        | double   |            | The time this deployment takes                                                                                              |                   |
-| `ququed_duration_sec` | double   |            | The time this deployment takes queuing                                                                                      |                   |
+| `queued_duration_sec` | double   |            | The time this deployment takes queuing                                                                                      |                   |
+| `display_title` | longtext |  | A human-readable title for the run, such as the commit message or run name |  |
+| `url` | longtext |  | The web URL of the deployment |  |
+| `subtask_name` | varchar | 255 | The subtask that produced this row |  |
 
 #### cicd_deployment_commits
 
@@ -657,6 +752,10 @@ Normally, one deployment only deploy to one repo. But in some cases, one deploym
 | `repo_id`                           | varchar  | 255        | -                                                                                                                                                                                                                                                                                                                                                                                                |                   |
 | `repo_url`                          | varchar  | 191        | The url of the repo                                                                                                                                                                                                                                                                                                                                                                              |                   |
 | `prev_success_deployment_commit_id` | varchar  | 255        | The last successful deployment_commit_id before this one in the same `cicd_scope`, `repo` and `environment`, which is used to calculate the new commits deployed by this deployment, thereby measuring [DORA - change lead time](../Metrics/LeadTimeForChanges.md).                                                                                                                              |                   |
+| `display_title` | longtext |  | A human-readable title for the run, such as the commit message or run name |  |
+| `commit_msg` | longtext |  | The message of the deployed commit |  |
+| `url` | longtext |  | The web URL of the deployment |  |
+| `subtask_name` | text |  | The subtask that produced this row |  |
 
 #### cicd_deployment_subprojects
 
@@ -671,6 +770,27 @@ Projects without monorepo configuration have no rows in this table at all; dashb
 | `project_name`       | varchar  | 100        | The project this mapping belongs to                                                        | PK      |
 | `cicd_deployment_id` | varchar  | 255        | The deployment, matching [table.cicd_deployment_commits](#cicd_deployment_commits).`cicd_deployment_id` | PK      |
 | `sub_project`        | varchar  | 100        | The sub-project this deployment deployed                                                   | PK      |
+
+#### cicd_releases
+
+Releases of a repo. Written by the GitHub plugin.
+
+| **field** | **type** | **length** | **description** | **key** |
+|:--|:--|:--|:--|:--|
+| `id` | varchar | 255 | Release id | PK |
+| `cicd_scope_id` | varchar | 255 | The CI/CD scope (repo) of the release | FK_cicd_scopes.id |
+| `repo_id` | varchar | 255 | Repo id | FK_repos.id |
+| `name` | text |  | Release name |  |
+| `display_title` | text |  | Human-readable title |  |
+| `description` | longtext |  | Release notes |  |
+| `url` | longtext |  | Web URL of the release |  |
+| `tag_name` | longtext |  | The git tag of the release |  |
+| `commit_sha` | varchar | 255 | The commit the release points to |  |
+| `author_id` | varchar | 255 | Account id of the author | FK_accounts.id |
+| `is_draft` | tinyint | 1 | Whether the release is a draft |  |
+| `is_prerelease` | tinyint | 1 | Whether the release is a pre-release |  |
+| `is_latest` | tinyint | 1 | Whether this is the latest release |  |
+| `published_at` | datetime | 3 | Publication date |  |
 
 ### Domain 5 - Code Quality
 
@@ -759,8 +879,41 @@ The names of tables in the 'Code Quality' domain will start with a prefix cq\_
 | `complexity`                               | bigint   |            | Complexity of the file                                          |         |
 | `cognitive_complexity`                     | bigint   |            | Cognitive complexity of the file                                |         |
 | `num_of_lines`                             | bigint   |            | Num of lines of the file                                        |         |
+| `uncovered_lines` | int |  | Lines not covered by tests |  |
 
 <br/>
+
+#### cq_issue_impacts
+
+The impact of a code quality issue on each software quality (SonarQube 10+ "Clean Code" model). Written by the SonarQube plugin.
+
+| **field** | **type** | **length** | **description** | **key** |
+|:--|:--|:--|:--|:--|
+| `cq_issue_id` | varchar | 255 | Code quality issue id | PK, FK_cq_issues.id |
+| `software_quality` | varchar | 255 | The software quality affected, such as `MAINTAINABILITY`, `RELIABILITY` or `SECURITY` | PK |
+| `severity` | varchar | 100 | The severity of the impact |  |
+
+#### cq_project_metrics_history
+
+Project-level code quality metrics per analysis, so trends can be charted. Written by the SonarQube plugin.
+
+| **field** | **type** | **length** | **description** | **key** |
+|:--|:--|:--|:--|:--|
+| `id` | varchar | 255 | Row id | PK |
+| `project_key` | varchar | 500 | Code quality project key | FK_cq_projects.id |
+| `analysis_date` | datetime | 3 | Date of the analysis |  |
+| `coverage` | double |  | Test coverage in percent |  |
+| `ncloc` | bigint |  | Lines of code, excluding comments and blank lines |  |
+| `bugs` | bigint |  | Number of bugs |  |
+| `reliability_rating` | varchar | 5 | Reliability rating (A to E) |  |
+| `code_smells` | bigint |  | Number of code smells |  |
+| `sqale_rating` | varchar | 5 | Maintainability rating (A to E) |  |
+| `complexity` | bigint |  | Cyclomatic complexity |  |
+| `cognitive_complexity` | bigint |  | Cognitive complexity |  |
+| `vulnerabilities` | bigint |  | Number of vulnerabilities |  |
+| `security_rating` | varchar | 5 | Security rating (A to E) |  |
+| `security_hotspots` | bigint |  | Number of security hotspots |  |
+| `duplicated_lines_density` | double |  | Duplicated lines in percent |  |
 
 ### Domain 6 - Quality Assurance
 
@@ -815,6 +968,7 @@ This table stores information about test case executions in quality assurance.
 | `finish_time`      | timestamp with time zone     |            | When the test execution finished         |         |
 | `creator_id`       | varchar                      | 255        | ID of the user who executed the test     |         |
 | `status`           | varchar                      | 255        | Execution status (PENDING, IN_PROGRESS, SUCCESS, FAILED)  |         |
+| `is_invalid` | tinyint | 1 | Whether the execution is marked invalid in the source tool |  |
 
 ### Domain 7 - Cross-Domain Entities
 
@@ -845,8 +999,8 @@ The data is extracted from the body of pull requests conforming to certain regul
 |:----------------------|:---------|:-----------|:-----------------|:--------------------|
 | `pull_request_id`     | varchar  | 255        | Pull request id  | FK_pull_requests.id |
 | `issue_id`            | varchar  | 255        | Issue id         | FK_issues.id        |
-| `pull_request_number` | varchar  | 255        | Pull request key |                     |
-| `issue_number`        | varchar  | 255        | Issue key        |                     |
+| `pull_request_key`    | int      |            | Pull request key |                     |
+| `issue_key`           | varchar  | 255        | Issue key        |                     |
 
 #### board_repos (Deprecated)
 
@@ -872,6 +1026,7 @@ metrics, such as _'No. of Issue closed by contributor', 'No. of commits by contr
 | `organization` | varchar  | 255        | User's organization(s)                                                                                                                                                                                                                                                        |         |
 | `created_date` | datetime | 3          | User creation time                                                                                                                                                                                                                                                            |         |
 | `status`       | int      |            | 0: default, the user is active. 1: the user is not active                                                                                                                                                                                                                     |         |
+| `is_bot` | tinyint | 1 | Whether the account is a bot |  |
 
 #### users
 
@@ -942,18 +1097,25 @@ metrics, such as _'No. of Issue closed by contributor', 'No. of commits by contr
 | `pr_coding_time`   | bigint   |            | The time it takes from the first commit until a PR is issued                           |         |
 | `pr_pickup_time`   | bigint   |            | The time it takes from when a PR is issued until the first comment is added to that PR |         |
 | `pr_review_time`   | bigint   |            | The time it takes to complete a code review of a PR before it gets merged              |         |
-| `deployment_id`    | longtext |            | The id of cicd_task which deploy the commits of this PR                                |         |
+| `deployment_commit_id` | longtext |        | The id of the [cicd_deployment_commits](#cicd_deployment_commits) row that deployed this PR |         |
 | `pr_deploy_time`   | bigint   |            | The time it takes from when a PR is merged to when it is deployed                      |         |
 | `pr_cycle_time`    | bigint   |            | The total time from the first commit to when the PR is deployed                        |         |
 | `sub_project`      | varchar  | 100        | The monorepo sub-project of this PR, copied from [table.pull_requests](#pull_requests) |         |
+| `first_commit_authored_date` | datetime | 3 | Authored date of the first commit of this PR |  |
+| `first_comment_date` | datetime | 3 | Date of the first review comment on this PR |  |
+| `pr_created_date` | datetime | 3 | Date the PR was created |  |
+| `pr_merged_date` | datetime | 3 | Date the PR was merged |  |
+| `pr_deployed_date` | datetime | 3 | Date the deployment that contains this PR finished |  |
 
-#### project_issue_metrics
+#### project_incident_deployment_relationships
 
-| **field**       | **type** | **length** | **description**                             | **key** |
-|:----------------|:---------|:-----------|:--------------------------------------------|:--------|
-| `id`            | varchar  | 255        | Id of Issue                                 | PK      |
-| `project_name`  | varchar  | 100        | The project that this Issue belongs to      | PK      |
-| `deployment_id` | longtext |            | The id of cicd_task which cause an incident |         |
+Links each incident of a project to the last successful production deployment before it. Written by the `dora` plugin (`ConnectIncidentToDeployment`) and used for change failure rate. This table was called `project_issue_metrics` before June 2024.
+
+| **field**       | **type** | **length** | **description**                                                         | **key** |
+|:----------------|:---------|:-----------|:------------------------------------------------------------------------|:--------|
+| `id`            | varchar  | 255        | Id of the incident                                                      | PK      |
+| `project_name`  | varchar  | 100        | The project that this incident belongs to                               | PK      |
+| `deployment_id` | longtext |            | The id of the [cicd_deployments](#cicd_deployments) row this incident is attributed to |         |
 
 #### refs_issues_diffs
 
