@@ -43,7 +43,9 @@ Metrics that can be calculated based on the data collected from Jira:
 
 ## API Sample Request
 
-You can trigger data collection by making a POST request to `/pipelines`.
+You can trigger data collection by making a POST request to `/pipelines`. The board must already be added as a scope of the connection (`PUT /plugins/jira/connections/{connectionId}/scopes`).
+
+The usual way is to reference a scope config by id. If the board already has a scope config attached, you can omit `scopeConfigId` and that one is used:
 
 ```shell
 curl 'http://localhost:8080/pipelines' \
@@ -58,17 +60,7 @@ curl 'http://localhost:8080/pipelines' \
         "options": {
           "connectionId": 1,
           "boardId": 8,
-          "transformationRules": {
-            "epicKeyField": "",
-            "storyPointField": "",
-            "remotelinkCommitShaPattern": "",
-            "typeMappings": {
-              "10040": {
-                "standardType": "Incident",
-                "statusMappings": null
-              }
-            }
-          }
+          "scopeConfigId": 1
         }
       }
     ]
@@ -76,3 +68,42 @@ curl 'http://localhost:8080/pipelines' \
 }
 '
 ```
+
+To pass the settings inline instead, use `scopeConfig`. It takes the same fields as a scope config created via `POST /plugins/jira/connections/{connectionId}/scope-configs`:
+
+```json
+"options": {
+  "connectionId": 1,
+  "boardId": 8,
+  "scopeConfig": {
+    "epicKeyField": "customfield_10014",
+    "storyPointField": "customfield_10016",
+    "dueDateField": "duedate",
+    "extraJql": "",
+    "applicationType": "",
+    "remotelinkCommitShaPattern": "",
+    "remotelinkRepoPattern": [
+      { "pattern": "", "regex": "" }
+    ],
+    "typeMappings": {
+      "10040": {
+        "standardType": "INCIDENT",
+        "statusMappings": {
+          "Resolved": { "standardStatus": "DONE" }
+        }
+      }
+    }
+  }
+}
+```
+
+:::caution
+Older versions passed these settings as `transformationRules`. That key is no longer read, and unknown keys are ignored without an error, so a pipeline using it runs with an empty configuration.
+:::
+
+## Environment variables
+
+| Variable | Default | Effect |
+| --- | --- | --- |
+| `JIRA_JQL_AUTO_FULL_REFRESH` | `false` | When a board's filter JQL changes, collection fails with "filter jql has changed, please use fullSync mode". Set to `true` to switch to a full sync automatically instead. |
+| `JIRA_SKIP_UNPARSEABLE_ISSUES` | `false` | When a page of issues returns a successful status but a body that is not valid JSON (a truncated payload, or an HTML page from a proxy), the issue collector fails. Set to `true` to log and skip that page instead. HTTP error statuses are retried as usual. |
