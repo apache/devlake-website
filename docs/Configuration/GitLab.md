@@ -108,6 +108,8 @@ If your deployments are not performed through GitLab deployments but rather spec
   - If you only consider runs on release branches as PRODUCTION deployments, enter `release.*` to convert only runs on the release branch as PRODUCTION deployments. The regex should match the naming pattern of your release or production branches.
 
 To make the regex case insensitive, you can include `(?i)` before the regex.
+
+If a pipeline is recognized as a deployment because of one of its jobs, the result and dates of the deployment are taken from the matching jobs instead of the pipeline, see [Deployments detected from pipeline jobs](../Metrics/DeploymentFrequency.md#deployments-detected-from-pipeline-jobs).
   
 
 ## Step 2 - Collect Data in a Project

@@ -183,6 +183,8 @@ If you have not defined these settings in the .yml file, please select 'Detect D
 - Deployment: A pipeline step with a name that matches the given RegEx will be recognized as a DevLake deployment.
 - Production: A pipeline step with a name that matches the given RegEx will be recognized as a DevLake cicd_task in the production environment.
 
+The result and dates of such a deployment are taken from the matching pipeline steps instead of the pipeline, see [Deployments detected from pipeline jobs](../Metrics/DeploymentFrequency.md#deployments-detected-from-pipeline-jobs).
+
 ###### Introduction to Bitbucket CI entities
 
 Bitbucket has several key CI entities: `pipelines`, `pipeline steps`, and `deployments`. A Bitbucket pipeline contains several pipeline steps. Each pipeline step defined with a deployment key can be mapped to a Bitbucket deployment.

@@ -167,6 +167,8 @@ If your deployments are not performed through GitHub deployments but rather spec
   - If you use the same workflow across different branches for test and production deployments, enter `release.*` to recognize only runs on the release branch as PRODUCTION deployments. The regex should match the naming pattern of your release or production branches.
   - If left empty, all deployments in the yellow rectangle will be regarded as Production Deployments.
 
+If a workflow run is recognized as a deployment because of one of its jobs, the result and dates of the deployment are taken from the matching jobs instead of the workflow run, see [Deployments detected from pipeline jobs](../Metrics/DeploymentFrequency.md#deployments-detected-from-pipeline-jobs).
+
 
 #### Code Review
 

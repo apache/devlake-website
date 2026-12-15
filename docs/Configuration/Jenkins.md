@@ -62,6 +62,8 @@ If you'd like to define `deployments` with Jenkins, please select "Detect Deploy
 - Deployment: Jenkins stages whose names match the regex will be registered as deployments (if a Jenkins build has no stage, its job name will be used to match the regex)
 - Production: Jenkins stages whose names match the regex will be assigned environment 'PRODUCTION' (if a Jenkins build has no stage, its job name will be used to match the regex)
 
+If a build is recognized as a deployment because of one of its stages, the result and dates of the deployment are taken from the matching stages instead of the build, see [Deployments detected from pipeline jobs](../Metrics/DeploymentFrequency.md#deployments-detected-from-pipeline-jobs).
+
 This is how it works behind the scene:
 
 - If a Jenkins build has stages, it's converted to a cicd_pipeline and its stages are converted to cicd_tasks in DevLake's domain layer schema.
