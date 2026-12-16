@@ -9,7 +9,8 @@ sidebar_position: 1
 ## Requirements
 
 - <a href="https://docs.docker.com/get-docker" target="_blank">Docker v19.03.10+</a>
-- <a href="https://golang.org/doc/install" target="_blank">Golang v1.19+</a>
+- <a href="https://go.dev/doc/install" target="_blank">Go 1.27+</a> (the version in `backend/go.mod`)
+- <a href="https://nodejs.org/" target="_blank">Node.js</a> and <a href="https://yarnpkg.com/getting-started/install" target="_blank">Yarn</a>, for `config-ui` (the versions are pinned under `volta` in `config-ui/package.json`)
 - <a href="https://git-scm.com/downloads" target="_blank">Git 2.31+</a> (used by the `gitextractor` plugin)
 - <a href="https://www.gnu.org/software/make/" target="_blank">GNU Make</a>
   - Mac (Preinstalled)
@@ -31,11 +32,11 @@ The following guide will walk through how to run DevLake's frontend (`config-ui`
 2. Make sure `git` (2.31 or newer) is on your `PATH`. The `gitextractor` plugin
    uses it to clone and read repositories; no other plugin dependencies are required.
 
-3. Install Go packages
+3. Download the Go modules:
 
     ```sh
     cd backend
-	go get
+    go mod download
     cd ..
     ```
 
@@ -49,37 +50,38 @@ The following guide will walk through how to run DevLake's frontend (`config-ui`
 
     * `DB_URL`: Replace `mysql:3306` with `127.0.0.1:3306`
 
-6. Start the MySQL and Grafana containers:
+6. Start the database and Grafana containers:
 
     > Make sure the Docker daemon is running before this step.
 
     ```sh
-    docker-compose -f docker-compose-dev.yml up -d mysql grafana
+    docker compose -f docker-compose-dev-mysql.yml up -d mysql grafana
     ```
+
+    To develop against PostgreSQL instead, use `docker-compose-dev-postgresql.yml` with the `postgres` service, and set `DB_URL` as described in [PostgreSQL](../GettingStarted/PostgreSQL.md).
 
 7. Run `devlake` and `config-ui` in dev mode in two separate terminals:
 
     ```sh
-    # specify the plugins that you need for both backend and frontend
-    export DEVLAKE_PLUGINS=bamboo,bitbucket,circleci,customize,dora,gitextractor,github,github_graphql,gitlab,jenkins,jira,org,pagerduty,refdiff,slack,sonarqube,trello,webhook
-    # install poetry, just follow the guide in: https://python-poetry.org/docs/#installation 
-    # run devlake
+    # run devlake (Go server plus the Python plugins)
     make dev
     # run config-ui
     make configure-dev
     ```
 
+    `make dev` builds the Python plugins with [uv](https://docs.astral.sh/uv/) first, and installs uv into `~/.local/bin` if it is not on your `PATH`. Use `make godev` to skip the Python plugins.
+
+    Optionally, `export DEVLAKE_PLUGINS=github,gitlab,jira` before `make configure-dev` to show only those plugins in Config UI. The server always loads the plugins compiled into it; see [Compiling](#compiling) to build a smaller server.
+
     For common errors, please see [Troubleshooting](#troubleshooting).
 
 8.  Config UI is running at `localhost:4000`
-    - For how to use Config UI, please refer to our [tutorial](Configuration/Tutorial.md)
+    - For how to use Config UI, please refer to our [tutorial](../Configuration/Tutorial.md)
 
 ## Running Tests
 
 ```sh
-# install mockery
-go install github.com/vektra/mockery/v2@latest
-# generate mocking stubs
+# generate mocking stubs (make mock runs the pinned mockery version itself)
 make mock
 # run tests
 make test
