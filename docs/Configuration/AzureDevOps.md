@@ -65,6 +65,8 @@ To effectively measure [DORA metrics](../DORA.md) through Azure DevOps, it is ne
 - Deployment: The provided regex should match either the name of the Azure pipeline (see the red rectangle) that the pipeline run belongs to or any of the job display names (see the yellow rectangle) associated with the pipeline run. This will designate it as a deployment. For example, if the deployment pipeline is named 'build-and-push-image', you can input (push-image) as the regex. To ensure case insensitivity, include (?i) before the regex.
 - Production: The given regex should match either the pipeline run's name or any of its job display names to classify it as a deployment within the production environment. For instance, if the deployment pipeline is named 'build-to-prod', you can input (prod) as the regex. To ensure case insensitivity, include (?i) before the regex.
 
+If a pipeline run is recognized as a deployment because of one of its jobs, the result and dates of the deployment are taken from the matching jobs instead of the pipeline run, see [Deployments detected from pipeline jobs](../Metrics/DeploymentFrequency.md#deployments-detected-from-pipeline-jobs).
+
 ![azure-pipeline](images/azuredevops-ui-pipeline.png)
 ![azure-job](images/azuredevops-ui-job.png)
 

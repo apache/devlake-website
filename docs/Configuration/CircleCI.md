@@ -75,6 +75,8 @@ You can transform a CircleCI workflow run into a DevLake deployment with the fol
 - Deployment: The given regex should match the name of the Circle workflow run or one of its jobs to be considered as a deployment. For example, if the workflow run used for deployment is named 'build-and-push-image', you can input `(push-image)`. To make the regex case insensitive, you can include `(?i)` before the regex.
 - Environment: The given regex should match the workflow run's name to be considered a deployment within the production environment. For instance, if the workflow run used for deployment is named 'deploy-to-prod', you can input `(prod)`. To make the regex case insensitive, you can include (?i) before the regex.
 
+If a workflow run is recognized as a deployment because of one of its jobs, the result and dates of the deployment are taken from the matching jobs instead of the workflow run, see [Deployments detected from pipeline jobs](../Metrics/DeploymentFrequency.md#deployments-detected-from-pipeline-jobs).
+
 
 ## Step 2 - Collect Data in a Project
 ### Step 2.1 - Create a Project

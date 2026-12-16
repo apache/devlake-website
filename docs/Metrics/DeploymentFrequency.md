@@ -25,6 +25,17 @@ Deployment frequency is calculated based on the number of `deployment days`, not
 
 When there are multiple deployments triggered by one pipeline, tools like GitLab and BitBucket will generate more than one deployment. In these cases, DevLake will consider these deployments as ONE deployment and use the last deployment's finished date as the deployment finished date.
 
+### Deployments detected from pipeline jobs
+
+When a pipeline run (e.g., a GitLab pipeline, GitHub workflow run, Jenkins build, Bitbucket pipeline, CircleCI workflow or Azure DevOps pipeline run) becomes a deployment because one of its jobs matches the deployment regex in the [scope config](../Overview/KeyConcepts.md#scope-config), the result and dates of the deployment are taken from the matching jobs instead of the whole pipeline:
+
+- The jobs considered are the jobs that match the deployment regex and, if set, the production regex (only the deployment regex if the production regex is empty) and that succeeded or failed; skipped or canceled jobs are ignored.
+- Only the latest attempt of each job counts, so a job that failed and succeeded on retry does not fail the deployment.
+- The deployment is successful only if the latest attempt of every considered job succeeded. A failed deployment job therefore counts as a failed deployment even if the pipeline passed (e.g., GitLab jobs with `allow_failure: true`), while a later non-deployment job that fails the pipeline does not. Use the production regex to exclude non-production jobs.
+- The deployment started when the first considered job started and finished when the last one finished, so re-running an unrelated job later does not move the deployment date.
+
+If no job matches (e.g., the pipeline matches by its name or branch), the result and dates of the pipeline are used.
+
 Below are the 2023 DORA benchmarks for different development teams from Google's report. However, it's difficult to tell which group a team falls into when the team's deployment frequency is `between once per week and once per month`. Therefore, DevLake provides its own benchmarks to address this problem:
 
 
