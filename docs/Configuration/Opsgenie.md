@@ -23,9 +23,9 @@ Opsgenie makes available two types of REST API endpoints, US and EU, eg. `https:
 
 #### API Access Key
 
-In the `API key management` section of your Atlassian Opsgenie account settings, you can create a API key to manage your requests.
+In the `API key management` section of your Atlassian Opsgenie account settings, you can create an API key to manage your requests.
 
-Learn about [how to create a Opsgenie API key](https://support.atlassian.com/opsgenie/docs/api-key-management/). The following permissions are required to collect data from repositories:
+Learn about [how to create an Opsgenie API key](https://support.atlassian.com/opsgenie/docs/api-key-management/). The following permissions are required to collect data from repositories:
 
 - `Read`
 - `Create and Update`
