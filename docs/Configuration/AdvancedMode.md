@@ -192,7 +192,7 @@ Below is an example for collecting a GitLab repo and a Jira board in parallel. I
 
 ### 6. TAPD
 
-Below is an example for collecting a TAPD workspace. Since users can configure multiple TAPD connection, it's required to pass in a `connectionId` for TAPD task to specify which connection to use.
+Below is an example for collecting a TAPD workspace. Since users can configure multiple TAPD connections, it's required to pass in a `connectionId` for TAPD task to specify which connection to use.
 
 ```
 [
@@ -255,7 +255,7 @@ Below is an example for collecting a TAPD workspace and a GitLab repo in paralle
 
 ### 8. Zentao
 
-Below is an example for collecting a Zentao workspace. Since users can configure multiple Zentao connection, it's required to pass in a `connectionId` for Zentao task to specify which connection to use.
+Below is an example for collecting a Zentao workspace. Since users can configure multiple Zentao connections, it's required to pass in a `connectionId` for Zentao task to specify which connection to use.
 
 ```
 [
@@ -352,7 +352,7 @@ Below is an example for collecting a SonarQube project.
 
 ### 11. Teambition
 
-Below is an example for collecting a Teambition project. Since users can configure multiple Teambition connection, it's required to pass in a `connectionId` for Teambition task to specify which connection to use.
+Below is an example for collecting a Teambition project. Since users can configure multiple Teambition connections, it's required to pass in a `connectionId` for Teambition task to specify which connection to use.
 
 ```json
 [
@@ -375,7 +375,7 @@ Below is an example for collecting a Teambition project. Since users can configu
 
 This section is for editing a Blueprint in the Advanced Mode. To edit in the Normal mode, please refer to [this guide](Tutorial.md#editing-a-blueprint-normal-mode).
 
-To edit a Blueprint created in the Advanced mode, you can simply go the Configuration page of that Blueprint and edit its configuration.
+To edit a Blueprint created in the Advanced mode, you can simply go to the Configuration page of that Blueprint and edit its configuration.
 
 ![img](/img/ConfigUI/BlueprintEditing/blueprint-edit2.png)
 

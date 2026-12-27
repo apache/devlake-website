@@ -167,7 +167,7 @@ Once all the data connections and webhooks have been configured, it is essential
   
   ![project1](/img/ConfigUI/project1.png)
 
-3.2 Add Jira and a GitHub connections to this project. 
+3.2 Add Jira and GitHub connections to this project. 
 
    ![](Configuration/images/dora-project-2.png)
 

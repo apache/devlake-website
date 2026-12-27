@@ -11,7 +11,7 @@ The median amount of time for a code change to be deployed into production.
 
 ## Why is it important?
 
-This metric measures the time it takes to a code change to the production environment and reflects the speed of software delivery. A lower average change preparation time means that your team is efficient at coding and deploying your project.
+This metric measures the time it takes for a code change to reach the production environment and reflects the speed of software delivery. A lower average change preparation time means that your team is efficient at coding and deploying your project.
 
 ## Which dashboard(s) does it exist in
 
